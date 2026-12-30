@@ -68,7 +68,7 @@ body{min-height:100vh}
 .map-zoom{display:flex;gap:4px}
 .zoom-btn{padding:2px 8px;font-size:12px;border:1px solid var(--border2);background:var(--bg3);border-radius:6px;cursor:pointer;color:var(--text2);line-height:1.4}
 .zoom-btn:hover{border-color:var(--accent);color:var(--accent)}
-#world-map{width:100%;height:260px;display:block;overflow:hidden;cursor:grab}
+#world-map{width:100%;height:260px;display:block;overflow:hidden;cursor:default;touch-action:pan-y}
 .map-legend{display:flex;gap:14px;padding:10px 16px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border)}
 .leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text2)}
 .leg-dot{width:8px;height:8px;border-radius:50%}
@@ -268,18 +268,6 @@ button.ctag{font-family:var(--font)}
   </div>
   <div class="ctags" id="ctags"></div>
 
-  <div class="sb-sec" style="padding-top:8px">
-    <div class="sb-lbl">Indicator domain</div>
-    <button class="nav-btn active" id="dom-all" onclick="setDomain('all',this)"><span class="nav-dot" style="background:#8b949e"></span>All</button>
-    <button class="nav-btn" onclick="setDomain('conflict',this)"><span class="nav-dot" style="background:#f85149"></span>Conflict</button>
-    <button class="nav-btn" onclick="setDomain('displacement',this)"><span class="nav-dot" style="background:#d29922"></span>Displacement</button>
-    <button class="nav-btn" onclick="setDomain('humanitarian',this)"><span class="nav-dot" style="background:#3fb950"></span>Humanitarian</button>
-    <button class="nav-btn" onclick="setDomain('climate',this)"><span class="nav-dot" style="background:#2d8cf0"></span>Climate & disaster</button>
-    <button class="nav-btn" onclick="setDomain('governance',this)"><span class="nav-dot" style="background:#bc8cff"></span>Governance</button>
-    <button class="nav-btn" onclick="setDomain('health',this)"><span class="nav-dot" style="background:#79c0ff"></span>Health & services</button>
-    <button class="nav-btn" onclick="setDomain('population',this)"><span class="nav-dot" style="background:#ffa657"></span>Population</button>
-  </div>
-
   <div class="sb-footer">Connected: World Bank · UNHCR · ReliefWeb · GDACS<br>Not yet reliable: ACLED · HDX HAPI · IPC/WFP · INFORM · ND-GAIN</div>
 </aside>
 
@@ -300,12 +288,7 @@ button.ctag{font-family:var(--font)}
     <div class="map-head">
       <span class="map-head-title" id="map-head-title">KOICA FCV country portfolio</span>
       <div style="display:flex;align-items:center;gap:8px">
-        <span class="map-hint">Click country → country dashboard · scroll to zoom</span>
-        <div class="map-zoom">
-          <button class="zoom-btn" onclick="zoomMap(1.5)">+</button>
-          <button class="zoom-btn" onclick="zoomMap(0.67)">−</button>
-          <button class="zoom-btn" style="font-size:10px" onclick="resetZoom()">Reset</button>
-        </div>
+        <span class="map-hint">Select a highlighted country to open its dashboard · fixed map</span>
       </div>
     </div>
     <svg id="world-map"></svg>
@@ -378,6 +361,7 @@ button.ctag{font-family:var(--font)}
         <span class="feed-badge">ReliefWeb · live</span>
       </div>
       <div id="rw-summary-box" style="font-size:12px;color:var(--text2);line-height:1.6;padding:10px 12px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;border-left:3px solid var(--accent);display:none"></div>
+      <div id="global-ongoing-events" class="feed-list"><div class="feed-msg">Waiting for GDACS active-status records…</div></div>
       <div class="feed-list" id="global-feed"><div class="feed-msg">Loading reports…</div></div>
     </div>
 
@@ -459,6 +443,7 @@ button.ctag{font-family:var(--font)}
         <span class="feed-badge">ReliefWeb · live</span>
       </div>
       <div id="country-summary-box" style="font-size:12px;color:var(--text2);line-height:1.6;padding:10px 12px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;border-left:3px solid var(--accent);display:none"></div>
+      <div id="country-ongoing-events" class="feed-list"><div class="feed-msg">Waiting for GDACS active-status records…</div></div>
       <div class="feed-list" id="country-feed"><div class="feed-msg">Loading…</div></div>
     </div>
 
@@ -664,7 +649,7 @@ function renderFeed(el,items){
 
 function renderIndicators(containerId){
   const list=currentDomain==='all'?INDICATORS:INDICATORS.filter(i=>i.domain===currentDomain);
-  let html='';
+  let html=`<div class="panel" style="padding:10px 12px"><label for="indicator-domain-${containerId}" style="font-size:11px;font-weight:600;margin-right:8px">Indicator domain</label><select id="indicator-domain-${containerId}" class="sb-input" style="width:auto;min-width:190px" onchange="setDomain(this.value)"><option value="all">All domains</option>${Object.entries(DOMAIN_LABELS).map(([k,v])=>`<option value="${k}" ${currentDomain===k?'selected':''}>${esc(v)}</option>`).join('')}</select></div>`;
   ['conflict','displacement','humanitarian','climate','governance','health','population'].forEach(dom=>{
     const inds=list.filter(i=>i.domain===dom);
     if(!inds.length)return;
@@ -1154,10 +1139,12 @@ Object.entries({
 }
 }).forEach(([k,x])=>{const s=SUMMARIES[k];['now','year'].forEach(p=>['en','ko'].forEach(l=>{s[p][l]+=' '+x[p][l]}));s.src.push(...x.src)});
 const SUM_UI={
- en:{title:'Situation summary',now:'Current situation',year:'Past 12 months',src:'Sources',limited:'Few recent reports found',old:'May be out of date',
-  note:d=>`As of ${d}. Written with AI assistance from the sources listed; not live and not an official KOICA position. Check the sources before citing.`},
- ko:{title:'상황 요약',now:'현재 상황',year:'지난 1년',src:'출처',limited:'최근 자료가 적음',old:'오래된 내용일 수 있음',
-  note:d=>`${d} 기준. 위 출처를 바탕으로 AI의 도움을 받아 작성했으며, 실시간 정보나 KOICA의 공식 입장이 아닙니다. 인용 전에 출처를 확인하세요.`}
+ en:{title:'Situation summary',now:'Current situation',year:'Past 12 months',src:'Sources',limited:'Few recent reports found',old:'May be out of date',note:d=>`As of ${d}. AI-assisted summary; not live or an official KOICA position.`},
+ ko:{title:'상황 요약',now:'현재 상황',year:'지난 1년',src:'출처',limited:'최근 자료가 적음',old:'오래된 내용일 수 있음',note:d=>`${d} 기준. AI 요약이며 실시간 정보나 KOICA 공식 입장이 아닙니다.`},
+ ar:{title:'ملخص الحالة',now:'الوضع الحالي',year:'السنة الماضية',src:'المصادر',limited:'بيانات حديثة محدودة',old:'قد تكون المعلومات قديمة',note:d=>`اعتبارًا من ${d}. ملخص بمساعدة الذكاء الاصطناعي، وليس موقفًا رسميًا لـ KOICA.`},
+ zh:{title:'局势摘要',now:'当前情况',year:'过去一年',src:'来源',limited:'近期数据有限',old:'信息可能已过时',note:d=>`截至 ${d}。本摘要由人工智能辅助生成，并非实时信息或 KOICA 官方立场。`},
+ fr:{title:'Résumé de la situation',now:'Situation actuelle',year:'Année écoulée',src:'Sources',limited:'Peu de données récentes',old:'Informations potentiellement anciennes',note:d=>`Au ${d}. Résumé assisté par IA, non actualisé en temps réel et ne représentant pas la position officielle de KOICA.`},
+ ru:{title:'Обзор ситуации',now:'Текущая ситуация',year:'Прошедший год',src:'Источники',limited:'Мало свежих данных',old:'Данные могут быть устаревшими',note:d=>`По состоянию на ${d}. Резюме подготовлено с помощью ИИ, не является оперативной информацией или официальной позицией KOICA.`}
 };
 let sumLang='en';
 try{if(localStorage.getItem('sumLang')==='ko')sumLang='ko'}catch(e){}
@@ -1170,11 +1157,20 @@ function renderSummary(){
   box.innerHTML=`<section class="sit" lang="${sumLang}">
     <div class="sit-head"><h2>${t.title} — ${who}</h2>
       ${stale?`<span class="flag">${t.old}</span>`:''}${s.limited?`<span class="flag">${t.limited}</span>`:''}
-      <div class="sit-lang" role="group" aria-label="Summary language">${[['en','English'],['ko','한국어']].map(([k,l])=>`<button type="button" lang="${k}" aria-pressed="${sumLang===k}" onclick="setSumLang('${k}')">${l}</button>`).join('')}</div></div>
-    <div class="sit-body"><div><h3>${t.now}</h3><p>${esc(s.now[sumLang])}</p></div><div><h3>${t.year}</h3><p>${esc(s.year[sumLang])}</p></div></div>
-    <div class="sit-foot"><p>${t.src}: ${s.src.map(([l,u])=>`<a href="${esc(encodeURI(decodeURI(u)))}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p><p>${t.note(SUMMARY_DATE)}</p></div></section>`;
+      <div class="sit-lang" role="group" aria-label="Summary language">${[['ar','العربية'],['zh','中文'],['en','English'],['fr','Français'],['ru','Русский'],['ko','한국어']].map(([k,l])=>`<button type="button" lang="${k}" aria-pressed="${sumLang===k}" onclick="setSumLang('${k}')">${l}</button>`).join('')}</div></div>
+    <div class="sit-body"><div><h3>${t.now}</h3><p data-summary-text="now">${esc(s.now[sumLang]||s.now.en)}</p></div><div><h3>${t.year}</h3><p data-summary-text="year">${esc(s.year[sumLang]||s.year.en)}</p></div></div>
+    <div class="sit-foot"><p><a href="https://github.com/kimx4804-cloud/KM-RECAP/tree/main/data/snapshots" target="_blank" rel="noopener">See past situations / daily data snapshots</a> — archived indicator data, not narrative reports.</p><p>${t.src}: ${s.src.map(([l,u])=>`<a href="${esc(encodeURI(decodeURI(u)))}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p><p>${t.note(SUMMARY_DATE)}</p></div></section>`;
 }
-function setSumLang(l){sumLang=l;try{localStorage.setItem('sumLang',l)}catch(e){}renderSummary()}
+async function setSumLang(l){
+  if(!SUM_UI[l])return;sumLang=l;try{localStorage.setItem('sumLang',l)}catch(e){}renderSummary();
+  if(!['en','ko'].includes(l)){const box=byId(currentCountry?'country-situation':'global-situation'),data=SUMMARIES[currentCountry?currentCountry.wb:'GLOBAL'];
+    for(const key of ['now','year']){const el=box.querySelector(`[data-summary-text="${key}"]`),source=data?.[key]?.en||data?.[key]?.ko||'';if(!el||!source)continue;
+      try{const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(l==='zh'?'zh-CN':l)+'&dt=t&q='+encodeURIComponent(source),response=await fetch(url);if(!response.ok)throw Error();
+        const out=await response.json(),translated=(out[0]||[]).map(x=>x[0]).join('');if(translated&&sumLang===l&&el.isConnected)el.textContent=translated;
+      }catch(e){if(el.isConnected)el.textContent=source+' (translation unavailable)'}
+    }
+  }
+}
 
 /* ══ TRENDS, COMPARISON, CSV, BRIEF ══ */
 const TREND_FROM=2015;
@@ -1309,10 +1305,10 @@ async function fillCompare(live){
       const p=val(k,a)?.value,q=val(k,b)?.value;
       return p==null&&q==null?0:p==null?1:q==null?-1:(p-q)*sortDir;
     });
-    const th=(id,l,u)=>`<th scope="col" aria-sort="${sortBy===id?(sortDir>0?'ascending':'descending'):'none'}"><button type="button" data-s="${id}">${l}<span aria-hidden="true">${sortBy===id?(sortDir>0?' ▲':' ▼'):''}</span>${u?`<small>${u}</small>`:''}</button></th>`;
+    const th=(id,l,u,unit='')=>`<th scope="col" aria-sort="${sortBy===id?(sortDir>0?'ascending':'descending'):'none'}"><button type="button" data-s="${id}">${l}<span aria-hidden="true">${sortBy===id?(sortDir>0?' ▲':' ▼'):''}</span>${u?`<small>Year: ${u}</small>`:''}${unit?`<small>Unit: ${esc(unit)}</small>`:''}</button></th>`;
     const span=ms.map((m,i)=>{const ys=ls[i].ok?Object.values(ls[i].rows).map(r=>r.year):[];return ys.length?yearSpan(ys):'unavailable'});
     box.innerHTML=`<section class="panel"><div class="panel-head"><h2>Compare the 20 countries</h2><span class="map-hint">Select a heading to sort, a country to open it</span></div>
-      <div class="scroll" tabindex="0" role="region" aria-label="Country comparison table"><table class="dt cmp"><thead><tr>${th('name','Country','')}${ms.map((m,i)=>th(m.id,m.en,span[i])).join('')}</tr></thead>
+      <div class="scroll" tabindex="0" role="region" aria-label="Country comparison table"><table class="dt cmp"><thead><tr>${th('name','Country','','')}${ms.map((m,i)=>th(m.id,m.en,span[i],m.unit)).join('')}</tr></thead>
       <tbody>${list.map(c=>`<tr><th scope="row"><button type="button" data-c="${c.wb}">${c.name}</button></th>${ms.map((m,i)=>{const r=val(i,c);return`<td>${mark(m,c)}${r?fmtM(m,r.value)+(span[i].includes('–')?`<small>${r.year}</small>`:''):'<span class="nr">not reported</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
       <p class="panel-note">Sources: UNHCR and World Bank, latest value for each country. Years are under each heading, or under the value where countries differ. Refugee figures exclude Palestine refugees under UNRWA’s mandate. <span class="mk">!</span> marks a value to review; see Data checks below.</p></section>`;
     box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
@@ -1645,8 +1641,11 @@ async function fillIndicators(country,box,live){
 
 async function fillProxyCards(country,put){
   const gdacs=gasGet(country?{source:'gdacs',country:country.wb}:{source:'gdacs'}).then(r=>{
-    if(!r.ok||!isNum(r.data.total)){put('gdacs-events',UNAVAILABLE);put('gdacs-severity',UNAVAILABLE);return}
+    const eventBox=byId(country?'country-ongoing-events':'global-ongoing-events');
+    if(!r.ok||!isNum(r.data.total)){put('gdacs-events',UNAVAILABLE);put('gdacs-severity',UNAVAILABLE);if(eventBox)eventBox.innerHTML='<div class="feed-msg">GDACS live event status is unavailable.</div>';return}
     const v=r.data,ev=v.recentEvents?.[0];
+    if(eventBox){const active=(Array.isArray(v.recentEvents)?v.recentEvents:[]).filter(e=>/^(active|ongoing|open)$/i.test(String(e.status||e.eventStatus||''))||e.isActive===true||e.ongoing===true);
+      eventBox.innerHTML=`<div class="feed-head"><span class="feed-head-title">Ongoing events · GDACS</span><span class="feed-badge">${active.length} marked active</span></div>${active.length?active.map(e=>`<div class="feed-item"><span class="feed-dot"></span><div><div class="feed-title">${esc(e.name||e.title||'Unnamed event')}</div><div class="feed-meta">${[e.country,e.date,e.level,e.status||e.eventStatus].filter(Boolean).map(esc).join(' · ')}</div></div></div>`).join(''):'<div class="feed-msg">No events are explicitly marked active in this GDACS response. This does not confirm that no emergencies are ongoing.</div>'}`}
     put('gdacs-events',v.total?liveVal(fmt(v.total),`events in the feed · GDACS · red ${v.red||0}, orange ${v.orange||0}`,'Period not verified; not a 12-month total'):liveMsg('None in the feed','the feed may cover only recent events; check GDACS'));
     put('gdacs-severity',ev?liveVal(`${ev.level} · ${ev.name}`,`${ev.date} · ${ev.country} · GDACS`):liveMsg('None in the feed','check GDACS'));
   });
@@ -1687,12 +1686,8 @@ function refreshData(){
   loadView(currentCountry).finally(()=>{btn.classList.remove('spinning');btn.textContent='↻ Refresh data'});
 }
 
-function setDomain(d,btn){
-  currentDomain=d;
-  document.querySelectorAll('.sb-sec .nav-btn').forEach(b=>{if(b.id!=='btn-global')b.classList.remove('active')});
-  btn.classList.add('active');
-  renderIndicators(currentCountry?'country-indicators':'global-indicators');
-  loadView(currentCountry);            // served from cache
+function setDomain(d){
+  currentDomain=d;renderIndicators(currentCountry?'country-indicators':'global-indicators');
 }
 
 /* ══ COUNTRY TAGS ══ */
@@ -1714,22 +1709,17 @@ function searchCountry(val){
 }
 
 /* ══ MAP ══ */
-let zoomB,svgSel,mapG;
+let svgSel,mapG;
 const isoOf=d=>String(d.id).padStart(3,'0');
 const countryOf=d=>COUNTRIES.find(c=>c.iso===isoOf(d));
 function initMap(){
   const svg=d3.select('#world-map');svgSel=svg;
   const W=document.querySelector('.map-wrap').clientWidth-2,H=260;
-  svg.attr('viewBox',`0 0 ${W} ${H}`).attr('width',W).attr('height',H).style('cursor','grab');
+  svg.attr('viewBox',`0 0 ${W} ${H}`).attr('width',W).attr('height',H).style('cursor','default').style('touch-action','pan-y');
   const path=d3.geoPath(d3.geoNaturalEarth1().scale(W/6.4).translate([W/2,H/2]));
   const tip=byId('tooltip');
   mapG=svg.append('g');
-  zoomB=d3.zoom().scaleExtent([1,14]).on('zoom',e=>{
-    mapG.attr('transform',e.transform);
-    mapG.selectAll('circle').attr('r',4.5/e.transform.k).attr('stroke-width',1/e.transform.k);
-    mapG.selectAll('path').attr('stroke-width',.5/e.transform.k);
-  });
-  svg.call(zoomB).on('dblclick.zoom',null);
+  // Fixed map: no D3 pan, zoom, or double-click zoom behavior.
   const wire=sel=>sel.attr('data-iso',isoOf)
     .style('cursor',d=>countryOf(d)?'pointer':null)
     .on('mousemove',(event,d)=>{
@@ -1750,8 +1740,6 @@ function initMap(){
     highlightMap();
   }).catch(()=>{svg.append('text').attr('x',W/2).attr('y',H/2).attr('text-anchor','middle').attr('fill','#556070').attr('font-size',12).text('Map unavailable — use the country list')});
 }
-function zoomMap(f){svgSel&&zoomB&&svgSel.transition().duration(280).call(zoomB.scaleBy,f)}
-function resetZoom(){svgSel&&zoomB&&svgSel.transition().duration(380).call(zoomB.transform,d3.zoomIdentity)}
 function highlightMap(){
   d3.selectAll('#world-map path,#world-map circle').attr('fill',d=>{
     const c=countryOf(d);return!c?'#d0d8e4':c===currentCountry?'#f0a500':'#1a6fd4';
