@@ -493,19 +493,20 @@ const INDICATORS=[
   {domain:'climate',color:'#2d8cf0',name:'Climate readiness score',strength:'strong',sl:'Strong',src:'ndgain-ready',p:[{l:'ND-GAIN Country Index',u:'https://gain.nd.edu/our-work/country-index/'}],b:[{l:'World Bank Governance Indicators',u:'https://www.worldbank.org/en/publication/worldwide-governance-indicators'}],note:'Annual readiness and adaptive-capacity score.'},
   {domain:'climate',color:'#2d8cf0',name:'Rainfall / climate hazard',strength:'good',sl:'Good — automated monitoring',src:'hdx-rainfall',p:[{l:'HDX Climate Data',u:'https://data.humdata.org/group/'}],b:[{l:'CHIRPS Rainfall Data',u:'https://www.chc.ucsb.edu/data/chirps'},{l:'Copernicus ERA5',u:'https://cds.climate.copernicus.eu/'}],note:'Rainfall hazard data points from HDX HAPI climate/hazards endpoint.'},
   {domain:'climate',color:'#2d8cf0',name:'Overall humanitarian risk',strength:'strong',sl:'Strong — INFORM',src:'inform-risk',p:[{l:'INFORM Risk Results',u:'https://drmkc.jrc.ec.europa.eu/inform-index/INFORM-Risk/Results-and-data'}],b:[{l:'ND-GAIN Country Index',u:'https://gain.nd.edu/our-work/country-index/'},{l:'ACLED Data Explorer',u:'https://acleddata.com/data-export-tool/'}],note:'Composite country risk: hazards/exposure, vulnerability, coping capacity. Annual.'},
+  {domain:'economy',color:'#bc8cff',name:'GDP per capita',strength:'strong',sl:'Use with context',wb:'NY.GDP.PCAP.CD',p:[{l:'World Bank indicator',u:'https://data.worldbank.org/indicator/NY.GDP.PCAP.CD'}],b:[{l:'IMF Data',u:'https://www.imf.org/en/Data'}],note:'Current US dollars per person. Syria’s 2022 jump is flagged as a currency-conversion distortion in the data-check report, not confirmed real growth; interpret cautiously and compare the exchange-rate and price methodology.'},
   {domain:'governance',color:'#bc8cff',name:'Government effectiveness',strength:'strong',sl:'Strong',wb:'GOV_WGI_GE_EST',p:[{l:'World Bank Governance Indicators',u:'https://www.worldbank.org/en/publication/worldwide-governance-indicators'}],b:[{l:'Fragile States Index',u:'https://fragilestatesindex.org/data/'},{l:'V-Dem Dataset',u:'https://v-dem.net/data/'}],note:'Annual governance estimate (-2.5 to 2.5 scale). WGI covers 200+ economies across six dimensions.'},
   {domain:'governance',color:'#bc8cff',name:'Political stability / non-violence',strength:'strong',sl:'Strong — annual/lagged',wb:'GOV_WGI_PV_EST',p:[{l:'World Bank Governance Indicators',u:'https://www.worldbank.org/en/publication/worldwide-governance-indicators'}],b:[{l:'ACLED Data Explorer',u:'https://acleddata.com/data-export-tool/'}],note:'Political stability and absence of violence/terrorism estimate (-2.5 to 2.5 scale). Perception-based and annual; triangulate with event data.'},
   {domain:'governance',color:'#bc8cff',name:'Control of corruption',strength:'strong',sl:'Strong — structural risk',wb:'GOV_WGI_CC_EST',p:[{l:'World Bank Governance Indicators',u:'https://www.worldbank.org/en/publication/worldwide-governance-indicators'}],b:[{l:'Transparency International CPI',u:'https://www.transparency.org/en/cpi'}],note:'Corruption estimate (-2.5 to 2.5 scale). Structural governance risk variable.'},
   {domain:'governance',color:'#bc8cff',name:'Rule of law',strength:'strong',sl:'Strong nationally',wb:'GOV_WGI_RL_EST',p:[{l:'World Bank Governance Indicators',u:'https://www.worldbank.org/en/publication/worldwide-governance-indicators'}],b:[{l:'World Justice Project Index',u:'https://worldjusticeproject.org/rule-of-law-index/'}],note:'Rule of law estimate (-2.5 to 2.5 scale). Institutional risk and delivery environment context.'},
-  {domain:'health',color:'#79c0ff',name:'Health system capacity',strength:'strong',sl:'Strong — annual',wb:'SH.MED.BEDS.ZS',p:[{l:'World Bank Health Data',u:'https://data.worldbank.org/topic/8'}],b:[{l:'WHO Global Health Observatory',u:'https://www.who.int/data/gho/data/indicators'},{l:'ND-GAIN Country Index',u:'https://gain.nd.edu/our-work/country-index/'}],note:'Hospital beds per 1,000 people (World Bank).'},
-  {domain:'health',color:'#79c0ff',name:'Access to drinking water',strength:'strong',sl:'Strong',wb:'SH.H2O.BASW.ZS',p:[{l:'World Bank Health Data',u:'https://data.worldbank.org/topic/8'}],b:[{l:'WHO-UNICEF JMP',u:'https://washdata.org/data'},{l:'ND-GAIN Country Index',u:'https://gain.nd.edu/our-work/country-index/'}],note:'% of population using at least basic drinking water services.'},
-  {domain:'health',color:'#79c0ff',name:'Access to sanitation',strength:'strong',sl:'Strong',wb:'SH.STA.BASS.ZS',p:[{l:'World Bank Health Data',u:'https://data.worldbank.org/topic/8'}],b:[{l:'WHO-UNICEF JMP',u:'https://washdata.org/data'}],note:'% of population using at least basic sanitation services.'},
-  {domain:'health',color:'#79c0ff',name:'Electricity access',strength:'strong',sl:'Strong',wb:'EG.ELC.ACCS.ZS',p:[{l:'World Bank Energy Data',u:'https://data.worldbank.org/topic/5'}],b:[{l:'ND-GAIN Country Index',u:'https://gain.nd.edu/our-work/country-index/'}],note:'% population with access to electricity.'},
-  {domain:'health',color:'#79c0ff',name:'Education / school continuity',strength:'moderate',sl:'Moderate — varies',wb:'SE.PRM.ENRR',p:[{l:'World Bank Education Data',u:'https://data.worldbank.org/topic/4'}],b:[{l:'UNICEF Data',u:'https://data.unicef.org/topic/education/'},{l:'UNESCO Institute for Statistics',u:'https://uis.unesco.org/'}],note:'Gross primary enrollment. Can exceed 100% when over- or under-age pupils are enrolled.'},
+  {domain:'health',color:'#79c0ff',name:'Health system capacity',strength:'strong',sl:'Strong — annual',wb:'SH.MED.BEDS.ZS',p:[{l:'World Bank indicator',u:'https://data.worldbank.org/indicator/SH.MED.BEDS.ZS'}],b:[{l:'WHO Global Health Observatory',u:'https://www.who.int/data/gho/data/indicators'},{l:'ND-GAIN Country Index',u:'https://gain.nd.edu/our-work/country-index/'}],note:'Hospital beds per 1,000 people (World Bank).'},
+  {domain:'health',color:'#79c0ff',name:'Access to drinking water',strength:'strong',sl:'Strong',wb:'SH.H2O.BASW.ZS',p:[{l:'World Bank indicator',u:'https://data.worldbank.org/indicator/SH.H2O.BASW.ZS'}],b:[{l:'WHO-UNICEF JMP',u:'https://washdata.org/data'},{l:'ND-GAIN Country Index',u:'https://gain.nd.edu/our-work/country-index/'}],note:'% of population using at least basic drinking water services.'},
+  {domain:'health',color:'#79c0ff',name:'Access to sanitation',strength:'strong',sl:'Strong',wb:'SH.STA.BASS.ZS',p:[{l:'World Bank indicator',u:'https://data.worldbank.org/indicator/SH.STA.BASS.ZS'}],b:[{l:'WHO-UNICEF JMP',u:'https://washdata.org/data'}],note:'% of population using at least basic sanitation services.'},
+  {domain:'health',color:'#79c0ff',name:'Electricity access',strength:'strong',sl:'Strong',wb:'EG.ELC.ACCS.ZS',p:[{l:'World Bank indicator',u:'https://data.worldbank.org/indicator/EG.ELC.ACCS.ZS'}],b:[{l:'ND-GAIN Country Index',u:'https://gain.nd.edu/our-work/country-index/'}],note:'% population with access to electricity. The reported Papua New Guinea jump may reflect a measurement-method change; do not interpret it as a real-world change without checking the source metadata.'},
+  {domain:'health',color:'#79c0ff',name:'Education / school continuity',strength:'moderate',sl:'Moderate — varies',wb:'SE.PRM.ENRR',p:[{l:'World Bank indicator',u:'https://data.worldbank.org/indicator/SE.PRM.ENRR'}],b:[{l:'UNICEF Data',u:'https://data.unicef.org/topic/education/'},{l:'UNESCO Institute for Statistics',u:'https://uis.unesco.org/'}],note:'Gross primary enrollment. Can exceed 100% when over- or under-age pupils are enrolled. The Central African Republic value is old (2017), and the Palestine value is flagged for source-level verification; both remain provisional.'},
   {domain:'population',color:'#ffa657',name:'National population',strength:'strong',sl:'Strong',wb:'SP.POP.TOTL',p:[{l:'World Bank Population Data',u:'https://data.worldbank.org/indicator/SP.POP.TOTL'}],b:[{l:'WorldPop Open Data',u:'https://hub.worldpop.org/'}],note:'Total population. Denominator for rates.'},
   ];
 
-const DOMAIN_LABELS={all:'All',conflict:'Conflict',displacement:'Displacement',humanitarian:'Humanitarian',climate:'Climate & disaster',governance:'Governance',health:'Health & services',population:'Population'};
+const DOMAIN_LABELS={all:'All',economy:'Economy',conflict:'Conflict',displacement:'Displacement',humanitarian:'Humanitarian',climate:'Climate & disaster',governance:'Governance',health:'Health & services',population:'Population'};
 
 /* ══ CONFIG ══ */
 const GAS_URL='https://script.google.com/macros/s/AKfycbwuOU6R0Cgfc05-t5mXMC_9IGQlwKWFK2KvwPtCy4aQ1fd3-w8ikr4iaprY8t0ytQU/exec';
@@ -650,7 +651,7 @@ function renderFeed(el,items){
 function renderIndicators(containerId){
   const list=currentDomain==='all'?INDICATORS:INDICATORS.filter(i=>i.domain===currentDomain);
   let html=`<div class="panel" style="padding:10px 12px"><label for="indicator-domain-${containerId}" style="font-size:11px;font-weight:600;margin-right:8px">Indicator domain</label><select id="indicator-domain-${containerId}" class="sb-input" style="width:auto;min-width:190px" onchange="setDomain(this.value)"><option value="all">All domains</option>${Object.entries(DOMAIN_LABELS).map(([k,v])=>`<option value="${k}" ${currentDomain===k?'selected':''}>${esc(v)}</option>`).join('')}</select></div>`;
-  ['conflict','displacement','humanitarian','climate','governance','health','population'].forEach(dom=>{
+  ['economy','conflict','displacement','humanitarian','climate','governance','health','population'].forEach(dom=>{
     const inds=list.filter(i=>i.domain===dom);
     if(!inds.length)return;
     html+=`<div class="sec-head"><span class="sec-head-dot" style="background:${inds[0].color}"></span><span class="sec-head-title">${DOMAIN_LABELS[dom]}</span><span class="sec-head-count">${inds.length} indicator${inds.length>1?'s':''}</span></div><div class="ind-grid">`;
@@ -1159,7 +1160,7 @@ function renderSummary(){
       ${stale?`<span class="flag">${t.old}</span>`:''}${s.limited?`<span class="flag">${t.limited}</span>`:''}
       <div class="sit-lang" role="group" aria-label="Summary language">${[['ar','العربية'],['zh','中文'],['en','English'],['fr','Français'],['ru','Русский'],['ko','한국어']].map(([k,l])=>`<button type="button" lang="${k}" aria-pressed="${sumLang===k}" onclick="setSumLang('${k}')">${l}</button>`).join('')}</div></div>
     <div class="sit-body"><div><h3>${t.now}</h3><p data-summary-text="now">${esc(s.now[sumLang]||s.now.en)}</p></div><div><h3>${t.year}</h3><p data-summary-text="year">${esc(s.year[sumLang]||s.year.en)}</p></div></div>
-    <div class="sit-foot"><p><a href="https://github.com/kimx4804-cloud/KM-RECAP/tree/main/data/snapshots" target="_blank" rel="noopener">See past situations / daily data snapshots</a> — archived indicator data, not narrative reports.</p><p>${t.src}: ${s.src.map(([l,u])=>`<a href="${esc(encodeURI(decodeURI(u)))}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p><p>${t.note(SUMMARY_DATE)}</p></div></section>`;
+    <div class="sit-foot"><p><a href="https://github.com/yeethanavich-ui/KM-RECAP/tree/main/data/snapshots" target="_blank" rel="noopener">See past situations / daily data snapshots</a> — archived indicator data, not narrative reports.</p><p>${t.src}: ${s.src.map(([l,u])=>`<a href="${esc(encodeURI(decodeURI(u)))}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p><p>${t.note(SUMMARY_DATE)}</p></div></section>`;
 }
 async function setSumLang(l){
   if(!SUM_UI[l])return;sumLang=l;try{localStorage.setItem('sumLang',l)}catch(e){}renderSummary();
@@ -1452,7 +1453,7 @@ function runChecks(data,measures,countries,thisYear){
   return flags;
 }
 /* ══ CHECKS ON SCREEN AND THE DAILY ARCHIVE ══ */
-const REPO='kimx4804-cloud/KM-RECAP';
+const REPO='yeethanavich-ui/KM-RECAP';
 const ARCHIVE=`https://raw.githubusercontent.com/${REPO}/main/data/`;
 function dataFlags(){
   return cached('flags',async()=>{
@@ -1520,7 +1521,7 @@ async function loadView(country){
     byId('country-feed-title').textContent=`Latest reports — ${country.name}`;
     byId('ch-links').innerHTML=[
       ['ReliefWeb',`https://reliefweb.int/country/${country.wb.toLowerCase()}`],
-      ['UNHCR data',`https://data.unhcr.org/en/country/${country.wb.toLowerCase()}`],
+      ['UNHCR data',`https://data.unhcr.org/en/country/${unhcrCode(country.wb).toLowerCase()}`],
       ['World Bank',`https://data.worldbank.org/country/${country.wb}`],
       ['ACLED','https://acleddata.com/']
     ].map(([l,u])=>`<a class="hero-link" href="${u}" target="_blank" rel="noopener">↗ ${l}</a>`).join('');
