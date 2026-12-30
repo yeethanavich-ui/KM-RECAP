@@ -70,6 +70,25 @@ body{min-height:100vh}
 .zoom-btn:hover{border-color:var(--accent);color:var(--accent)}
 #world-map{width:100%;height:260px;display:block;overflow:hidden;cursor:default;touch-action:pan-y}
 .map-legend{display:flex;gap:14px;padding:10px 16px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border)}
+.cmp-pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 16px}
+.cmp-pick-grid fieldset{border:1px solid var(--border);border-radius:8px;padding:10px;min-width:0}
+.cmp-pick-grid legend{font-size:12px;font-weight:600;padding:0 5px}
+.cmp-count{font-size:10px;color:var(--text2);font-weight:400}
+.cmp-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;max-height:190px;overflow:auto;padding:4px}
+.cmp-options label{font-size:11px;display:flex;align-items:baseline;gap:6px;color:var(--text)}
+.cmp-options input{accent-color:var(--accent)}
+.cmp-options small{font-size:9px;color:var(--text3)}
+.cmp-clear{margin:8px 4px 0;padding:5px 9px;border:1px solid var(--border2);border-radius:6px;background:var(--bg3);color:var(--text2);cursor:pointer;font:inherit;font-size:10px}
+.cmp-empty{padding:14px 16px;font-size:12px;color:var(--text2)}
+.sum-cite{font-size:.78em;vertical-align:super;margin-left:2px;color:var(--accent);text-decoration:none;font-weight:600}
+.sum-cite:hover{text-decoration:underline}
+.sum-references{margin:8px 0}
+.sum-references summary{cursor:pointer;color:var(--accent);font-size:11px;font-weight:600}
+.sum-references ol{padding-left:22px;margin:8px 0}
+.sum-references li{font-size:11px;line-height:1.6;margin:4px 0}
+.sum-references a{color:var(--accent)}
+.sum-ref-note{font-size:10px;color:var(--text3);margin-top:6px}
+@media(max-width:700px){.cmp-pick-grid{grid-template-columns:1fr}}
 .leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text2)}
 .leg-dot{width:8px;height:8px;border-radius:50%}
 
@@ -288,8 +307,13 @@ button.ctag{font-family:var(--font)}
   <div class="map-wrap">
     <div class="map-head">
       <span class="map-head-title" id="map-head-title">KOICA FCV country portfolio</span>
-      <div style="display:flex;align-items:center;gap:8px">
-        <span class="map-hint">Select a highlighted country to open its dashboard · fixed map</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="map-hint">Select a highlighted country to open its dashboard</span>
+        <div class="map-zoom" role="group" aria-label="Map zoom controls">
+          <button class="zoom-btn" type="button" onclick="changeMapZoom(1.25)" aria-label="Zoom in" title="Zoom in">+</button>
+          <button class="zoom-btn" type="button" onclick="changeMapZoom(0.8)" aria-label="Zoom out" title="Zoom out">−</button>
+          <button class="zoom-btn" type="button" onclick="resetMapZoom()" aria-label="Reset map zoom" title="Reset zoom">Reset</button>
+        </div>
       </div>
     </div>
     <svg id="world-map"></svg>
@@ -1298,27 +1322,48 @@ async function fillTrends(country,live){
 let sortBy='refugees',sortDir=-1;
 async function fillCompare(live){
   const box=byId('global-compare');
-  const ms=MEASURES.filter(m=>m.table),[ls,fl]=await Promise.all([Promise.all(ms.map(latest)),dataFlags()]);
+  const ms=MEASURES.filter(m=>m.table);
+  const [ls,fl]=await Promise.all([Promise.all(ms.map(latest)),dataFlags()]);
   if(!live())return;
-  const mark=(m,c)=>{const t=fl.filter(f=>f.current&&f.id===m.id&&f.iso===c.wb).map(f=>f.en).join('; ');return t?`<span class="mk" role="img" title="${esc(t)}" aria-label="To review: ${esc(t)}">!</span>`:''};
+  const selectedCountries=new Set();
+  const selectedMeasures=new Set();
+  const mark=(m,c)=>{
+    const notes=fl.filter(f=>f.current&&f.id===m.id&&f.iso===c.wb).map(f=>f.en).join('; ');
+    return notes?`<span class="mk" role="img" title="${esc(notes)}" aria-label="To review: ${esc(notes)}">!</span>`:'';
+  };
   const val=(i,c)=>ls[i].ok?ls[i].rows[c.wb]:null;
   const draw=()=>{
-    const k=ms.findIndex(m=>m.id===sortBy);
-    const list=[...COUNTRIES].sort((a,b)=>{
-      if(k<0)return a.name.localeCompare(b.name)*sortDir;
-      const p=val(k,a)?.value,q=val(k,b)?.value;
-      return p==null&&q==null?0:p==null?1:q==null?-1:(p-q)*sortDir;
-    });
-    const th=(id,l,u,unit='')=>`<th scope="col" aria-sort="${sortBy===id?(sortDir>0?'ascending':'descending'):'none'}"><button type="button" data-s="${id}">${l}<span aria-hidden="true">${sortBy===id?(sortDir>0?' ▲':' ▼'):''}</span>${u?`<small>Year: ${u}</small>`:''}${unit?`<small>Unit: ${esc(unit)}</small>`:''}</button></th>`;
-    const span=ms.map((m,i)=>{const ys=ls[i].ok?Object.values(ls[i].rows).map(r=>r.year):[];return ys.length?yearSpan(ys):'unavailable'});
-    box.innerHTML=`<section class="panel"><div class="panel-head"><h2>Compare the 20 countries</h2><span class="map-hint">Select a heading to sort, a country to open it</span></div>
-      <div class="scroll" tabindex="0" role="region" aria-label="Country comparison table"><table class="dt cmp"><thead><tr>${th('name','Country','','')}${ms.map((m,i)=>th(m.id,m.en,span[i],m.unit)).join('')}</tr></thead>
-      <tbody>${list.map(c=>`<tr><th scope="row"><button type="button" data-c="${c.wb}">${c.name}</button></th>${ms.map((m,i)=>{const r=val(i,c);return`<td>${mark(m,c)}${r?fmtM(m,r.value)+(span[i].includes('–')?`<small>${r.year}</small>`:''):'<span class="nr">not reported</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
-      <p class="panel-note">Sources: UNHCR and World Bank, latest value for each country. Years are under each heading, or under the value where countries differ. Refugee figures exclude Palestine refugees under UNRWA’s mandate. <span class="mk">!</span> marks a value to review; see Data checks below.</p></section>`;
-    box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
-      const id=b.dataset.s;if(sortBy===id)sortDir*=-1;else{sortBy=id;sortDir=id==='name'?1:-1}
-      const sl=box.querySelector('.scroll').scrollLeft;draw();box.querySelector('.scroll').scrollLeft=sl;box.querySelector(`[data-s="${id}"]`).focus({preventScroll:true});
-    });
+    const chosenCountries=COUNTRIES.filter(c=>selectedCountries.has(c.wb));
+    const chosenMeasures=ms.filter(m=>selectedMeasures.has(m.id));
+    const controls=`
+      <section class="panel cmp-picker">
+        <div class="panel-head"><h2>Build your own comparison</h2><span class="map-hint">Choose at least two countries and one indicator</span></div>
+        <div class="cmp-pick-grid">
+          <fieldset><legend>Countries <span class="cmp-count">(${selectedCountries.size} selected)</span></legend>
+            <div class="cmp-options">${COUNTRIES.map(c=>`<label><input type="checkbox" data-cmp-country="${c.wb}" ${selectedCountries.has(c.wb)?'checked':''}> ${esc(c.name)}</label>`).join('')}</div>
+            <button type="button" class="cmp-clear" data-clear="countries">Clear countries</button>
+          </fieldset>
+          <fieldset><legend>Indicators <span class="cmp-count">(${selectedMeasures.size} selected)</span></legend>
+            <div class="cmp-options">${ms.map(m=>`<label><input type="checkbox" data-cmp-measure="${m.id}" ${selectedMeasures.has(m.id)?'checked':''}> ${esc(m.en)} <small>${esc(m.unit)}</small></label>`).join('')}</div>
+            <button type="button" class="cmp-clear" data-clear="measures">Clear indicators</button>
+          </fieldset>
+        </div>
+      </section>`;
+    let results='';
+    if(chosenCountries.length>=2&&chosenMeasures.length>=1){
+      results=`<section class="panel">
+        <div class="panel-head"><h2>Your comparison</h2><span class="map-hint">${chosenCountries.length} countries · ${chosenMeasures.length} indicators</span></div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Selected country comparison table"><table class="dt cmp"><thead><tr><th scope="col">Country</th>${chosenMeasures.map(m=>{const i=ms.indexOf(m),ys=ls[i].ok?Object.values(ls[i].rows).filter(Boolean).map(r=>r.year):[];return`<th scope="col">${esc(m.en)}<small>Unit: ${esc(m.unit)}</small><small>Years: ${ys.length?yearSpan(ys):'unavailable'}</small></th>`}).join('')}</tr></thead>
+        <tbody>${chosenCountries.map(c=>`<tr><th scope="row"><button type="button" data-c="${c.wb}">${esc(c.name)}</button></th>${chosenMeasures.map(m=>{const i=ms.indexOf(m),r=val(i,c);return`<td>${mark(m,c)}${r?fmtM(m,r.value)+`<small>${r.year}</small>`:'<span class="nr">not reported</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+        <p class="panel-note">Sources: UNHCR for displacement indicators and World Bank for other indicators. Each cell shows its reporting year. <span class="mk">!</span> marks a value to review in Data checks. Missing data means no figure was reported, not that the need or issue is absent.</p></section>`;
+    }else{
+      results=`<div class="cmp-empty">${chosenCountries.length<2?'Choose at least two countries. ':''}${chosenMeasures.length<1?'Choose at least one indicator.':''}</div>`;
+    }
+    box.innerHTML=controls+results;
+    box.querySelectorAll('[data-cmp-country]').forEach(input=>input.onchange=()=>{input.checked?selectedCountries.add(input.dataset.cmpCountry):selectedCountries.delete(input.dataset.cmpCountry);draw()});
+    box.querySelectorAll('[data-cmp-measure]').forEach(input=>input.onchange=()=>{input.checked?selectedMeasures.add(input.dataset.cmpMeasure):selectedMeasures.delete(input.dataset.cmpMeasure);draw()});
+    box.querySelector('[data-clear="countries"]').onclick=()=>{selectedCountries.clear();draw()};
+    box.querySelector('[data-clear="measures"]').onclick=()=>{selectedMeasures.clear();draw()};
     box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{showCountry(COUNTRIES.find(c=>c.wb===b.dataset.c));scrollTo(0,0)});
   };
   draw();
@@ -1713,17 +1758,29 @@ function searchCountry(val){
 }
 
 /* ══ MAP ══ */
-let svgSel,mapG;
+let svgSel,mapG,mapWidth=0,mapHeight=260,mapZoom=1;
 const isoOf=d=>String(d.id).padStart(3,'0');
 const countryOf=d=>COUNTRIES.find(c=>c.iso===isoOf(d));
+function applyMapZoom(){
+  if(!mapG)return;
+  mapG.attr('transform',`translate(${mapWidth/2},${mapHeight/2}) scale(${mapZoom}) translate(${-mapWidth/2},${-mapHeight/2})`);
+}
+function changeMapZoom(factor){
+  mapZoom=Math.max(1,Math.min(4,mapZoom*factor));
+  applyMapZoom();
+}
+function resetMapZoom(){mapZoom=1;applyMapZoom()}
 function initMap(){
   const svg=d3.select('#world-map');svgSel=svg;
   const W=document.querySelector('.map-wrap').clientWidth-2,H=260;
+  mapWidth=W;mapHeight=H;
   svg.attr('viewBox',`0 0 ${W} ${H}`).attr('width',W).attr('height',H).style('cursor','default').style('touch-action','pan-y');
+  svg.on('wheel.zoom',event=>{event.preventDefault();changeMapZoom(event.deltaY<0?1.12:1/1.12)});
   const path=d3.geoPath(d3.geoNaturalEarth1().scale(W/6.4).translate([W/2,H/2]));
   const tip=byId('tooltip');
   mapG=svg.append('g');
-  // Fixed map: no D3 pan, zoom, or double-click zoom behavior.
+  applyMapZoom();
+  // Map zoom is controlled by buttons or the mouse wheel; map dragging remains disabled.
   const wire=sel=>sel.attr('data-iso',isoOf)
     .style('cursor',d=>countryOf(d)?'pointer':null)
     .on('mousemove',(event,d)=>{
