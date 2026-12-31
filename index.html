@@ -1185,10 +1185,6 @@ try{if(localStorage.getItem('sumLang')==='ko')sumLang='ko'}catch(e){}
 function acledCountrySlug(country){
   return String(country.name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 }
-function summarySourceList(s){
-  if(!Array.isArray(s.src)||!s.src.length)return '';
-  return `<div class="summary-sources"><h3>Sources for this summary</h3><ul>${s.src.map(([label,url])=>`<li><a href="${safeUrl(url)}" target="_blank" rel="noopener">${esc(label)}</a></li>`).join('')}</ul></div>`;
-}
 function renderSummary(){
   const box=byId(currentCountry?'country-situation':'global-situation');
   const s=SUMMARIES[currentCountry?currentCountry.wb:'GLOBAL'],t=SUM_UI[sumLang];
@@ -1200,8 +1196,7 @@ function renderSummary(){
       ${stale?`<span class="flag">${t.old}</span>`:''}${s.limited?`<span class="flag">${t.limited}</span>`:''}
       <div class="sit-lang" role="group" aria-label="Summary language">${[['ar','العربية'],['zh','中文'],['en','English'],['fr','Français'],['ru','Русский'],['ko','한국어']].map(([k,l])=>`<button type="button" lang="${k}" aria-pressed="${sumLang===k}" onclick="setSumLang('${k}')">${l}</button>`).join('')}</div></div>
     <div class="sit-body"><div><h3>${t.now}</h3><p data-summary-text="now">${esc(s.now[sumLang]||s.now.en)}</p></div><div><h3>${t.year}</h3><p data-summary-text="year">${esc(s.year[sumLang]||s.year.en)}</p></div></div>
-    ${summarySourceList(s)}
-    <div class="sit-foot"><p><a href="https://github.com/yeethanavich-ui/KM-RECAP/tree/main/data/snapshots" target="_blank" rel="noopener">See past situations / daily data snapshots</a> — archived indicator data, not narrative reports.</p><p>${t.note(SUMMARY_DATE)}</p></div></section>`;
+    <div class="sit-foot"><p><a href="https://github.com/yeethanavich-ui/KM-RECAP/tree/main/data/snapshots" target="_blank" rel="noopener">See past situations / daily data snapshots</a> — archived indicator data, not narrative reports.</p><p>${t.src}: ${s.src.map(([l,u])=>`<a href="${esc(encodeURI(decodeURI(u)))}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p><p>${t.note(SUMMARY_DATE)}</p></div></section>`;
 }
 async function setSumLang(l){
   if(!SUM_UI[l])return;sumLang=l;try{localStorage.setItem('sumLang',l)}catch(e){}renderSummary();
@@ -1445,8 +1440,7 @@ async function buildBrief(c){
     <section><h2>${t.k}</h2><table><thead><tr>${[t.ind,t.val,t.yr,t.s].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>${ck.length?`<p class="b-ck"><strong>${t.ck}</strong> ${c?ck.slice(0,4).map(f=>esc(f[sumLang])).join(' · ')+(ck.length>4?` · +${ck.length-4}`:''):t.ckn(ck.length)}</p>`:''}</section>
     <section class="b-tr"><h2>${t.tr}</h2><div>${ch.map((m,i)=>{const p=ss[i].ok?trendPoints(m,ss[i],c):[];return`<figure><figcaption>${m[sumLang]}</figcaption>${p.length>1?lineChart(m,p,m.en):`<p>${ss[i].ok?t.nr:t.un}</p>`}</figure>`}).join('')}</div></section>
     ${items.length?`<section><h2>${t.rep}</h2><ul>${items.map(i=>`<li><a href="${safeUrl(i.url)}">${esc(i.title)}</a></li>`).join('')}</ul></section>`:''}
-    ${summarySourceList(s)}
-    <footer><p>${SUMMARY_DATE} · Indicator sources are listed with their figures above.</p><p>${t.note}</p></footer>`;
+    <footer><p>${su.src}: ${s.src.map(([l,u])=>`<a href="${esc(encodeURI(decodeURI(u)))}">${esc(l)}</a>`).join(' · ')} (${SUMMARY_DATE})</p><p>${t.note}</p></footer>`;
   return name;
 }
 function printBrief(btn){
