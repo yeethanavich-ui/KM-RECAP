@@ -1801,7 +1801,7 @@ function applyMapZoom(){
   mapG.attr('transform',`translate(${mapWidth/2},${mapHeight/2}) scale(${mapZoom}) translate(${-mapWidth/2},${-mapHeight/2})`);
 }
 function changeMapZoom(factor){
-  mapZoom=Math.max(1,Math.min(4,mapZoom*factor));
+  mapZoom=Math.max(0.5,Math.min(4,mapZoom*factor));
   applyMapZoom();
 }
 function resetMapZoom(){mapZoom=1;applyMapZoom()}
