@@ -1356,7 +1356,7 @@ async function fillCompare(live){
           </fieldset>
           <fieldset><legend>Indicators <span class="cmp-count">(${selectedMeasures.size} selected)</span></legend>
             <div class="cmp-options">${ms.map(m=>`<label><input type="checkbox" data-cmp-measure="${m.id}" ${selectedMeasures.has(m.id)?'checked':''}> ${esc(m.en)} <small>${esc(m.unit)}</small></label>`).join('')}</div>
-            <button type="button" class="cmp-clear" data-clear="measures">Clear indicators</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="cmp-clear" data-select="measures">Select all indicators</button><button type="button" class="cmp-clear" data-clear="measures">Clear indicators</button></div>
           </fieldset>
         </div>
       </section>`;
@@ -1397,6 +1397,7 @@ async function fillCompare(live){
     box.querySelectorAll('[data-cmp-measure]').forEach(input=>input.onchange=()=>{input.checked?selectedMeasures.add(input.dataset.cmpMeasure):selectedMeasures.delete(input.dataset.cmpMeasure);draw()});
     box.querySelector('[data-select="countries"]').onclick=()=>{COUNTRIES.forEach(c=>selectedCountries.add(c.wb));draw()};
     box.querySelector('[data-clear="countries"]').onclick=()=>{selectedCountries.clear();draw()};
+    box.querySelector('[data-select="measures"]').onclick=()=>{ms.forEach(m=>selectedMeasures.add(m.id));draw()};
     box.querySelector('[data-clear="measures"]').onclick=()=>{selectedMeasures.clear();draw()};
     box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{showCountry(COUNTRIES.find(c=>c.wb===b.dataset.c));scrollTo(0,0)});
   };
