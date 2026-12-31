@@ -1337,6 +1337,7 @@ async function fillCompare(live){
   if(!live())return;
   const selectedCountries=new Set();
   const selectedMeasures=new Set();
+  let chartMeasureId='',chartSortDir=-1;
   const mark=(m,c)=>{
     const notes=fl.filter(f=>f.current&&f.id===m.id&&f.iso===c.wb).map(f=>f.en).join('; ');
     return notes?`<span class="mk" role="img" title="${esc(notes)}" aria-label="To review: ${esc(notes)}">!</span>`:'';
@@ -1361,8 +1362,28 @@ async function fillCompare(live){
       </section>`;
     let results='';
     if(chosenCountries.length>=2&&chosenMeasures.length>=1){
+      if(!chosenMeasures.some(m=>m.id===chartMeasureId))chartMeasureId=chosenMeasures[0].id;
+      const chartM=chosenMeasures.find(m=>m.id===chartMeasureId),chartI=ms.indexOf(chartM);
+      const chartRows=chosenCountries.map(c=>({c,r:val(chartI,c)})).sort((a,b)=>{
+        if(!a.r)return 1;if(!b.r)return -1;
+        return chartSortDir*(a.r.value-b.r.value);
+      });
+      const maxAbs=Math.max(1,...chartRows.filter(x=>x.r).map(x=>Math.abs(x.r.value)));
       results=`<section class="panel">
         <div class="panel-head"><h2>Your comparison</h2><span class="map-hint">${chosenCountries.length} countries · ${chosenMeasures.length} indicators</span></div>
+        <div class="cmp-chart-controls" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 14px">
+          <label for="cmp-chart-factor">Chart factor</label>
+          <select id="cmp-chart-factor" class="sb-select" style="width:auto;max-width:100%" >${chosenMeasures.map(m=>`<option value="${m.id}" ${m.id===chartMeasureId?'selected':''}>${esc(m.en)}</option>`).join('')}</select>
+          <button type="button" class="cmp-clear" id="cmp-chart-order">${chartSortDir===-1?'Highest first':'Lowest first'} ↕</button>
+          <small>${esc(chartM.unit)} · latest reported values</small>
+        </div>
+        <div class="cmp-factor-chart" role="img" aria-label="${esc(chartM.en)} sorted ${chartSortDir===-1?'highest to lowest':'lowest to highest'}">
+          ${chartRows.map(({c,r})=>`<div style="display:grid;grid-template-columns:minmax(100px,160px) minmax(60px,1fr) auto;gap:10px;align-items:center;margin:8px 0">
+            <span style="font-size:12px">${esc(c.name)}</span>
+            <span style="height:13px;background:var(--bg3);border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:${r?Math.max(1,Math.abs(r.value)/maxAbs*100):0}%;background:var(--accent);border-radius:4px"></span></span>
+            <strong style="font-size:12px;white-space:nowrap">${r?esc(fmtM(chartM,r.value)):'Not reported'}${r?'<small style="display:block;font-weight:400;color:var(--text3)">'+r.year+'</small>':''}</strong>
+          </div>`).join('')}
+        </div>
         <div class="scroll" tabindex="0" role="region" aria-label="Selected country comparison table"><table class="dt cmp"><thead><tr><th scope="col">Country</th>${chosenMeasures.map(m=>{const i=ms.indexOf(m),ys=ls[i].ok?Object.values(ls[i].rows).filter(Boolean).map(r=>r.year):[];return`<th scope="col">${esc(m.en)}<small>Unit: ${esc(m.unit)}</small><small>Years: ${ys.length?yearSpan(ys):'unavailable'}</small></th>`}).join('')}</tr></thead>
         <tbody>${chosenCountries.map(c=>`<tr><th scope="row"><button type="button" data-c="${c.wb}">${esc(c.name)}</button></th>${chosenMeasures.map(m=>{const i=ms.indexOf(m),r=val(i,c);return`<td>${mark(m,c)}${r?fmtM(m,r.value)+`<small>${r.year}</small>`:'<span class="nr">not reported</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
         <p class="panel-note">Sources: UNHCR for displacement indicators and World Bank for other indicators. Each cell shows its reporting year. <span class="mk">!</span> marks a value to review in Data checks. Missing data means no figure was reported, not that the need or issue is absent.</p></section>`;
@@ -1370,6 +1391,8 @@ async function fillCompare(live){
       results=`<div class="cmp-empty">${chosenCountries.length<2?'Choose at least two countries. ':''}${chosenMeasures.length<1?'Choose at least one indicator.':''}</div>`;
     }
     box.innerHTML=controls+results;
+    const chartFactor=box.querySelector('#cmp-chart-factor');if(chartFactor)chartFactor.onchange=()=>{chartMeasureId=chartFactor.value;draw()};
+    const chartOrder=box.querySelector('#cmp-chart-order');if(chartOrder)chartOrder.onclick=()=>{chartSortDir*=-1;draw()};
     box.querySelectorAll('[data-cmp-country]').forEach(input=>input.onchange=()=>{input.checked?selectedCountries.add(input.dataset.cmpCountry):selectedCountries.delete(input.dataset.cmpCountry);draw()});
     box.querySelectorAll('[data-cmp-measure]').forEach(input=>input.onchange=()=>{input.checked?selectedMeasures.add(input.dataset.cmpMeasure):selectedMeasures.delete(input.dataset.cmpMeasure);draw()});
     box.querySelector('[data-clear="countries"]').onclick=()=>{selectedCountries.clear();draw()};
