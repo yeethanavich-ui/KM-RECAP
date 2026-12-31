@@ -1203,8 +1203,8 @@ async function setSumLang(l){
   if(!['en','ko'].includes(l)){const box=byId(currentCountry?'country-situation':'global-situation'),data=SUMMARIES[currentCountry?currentCountry.wb:'GLOBAL'];
     for(const key of ['now','year']){const el=box.querySelector(`[data-summary-text="${key}"]`),source=data?.[key]?.en||data?.[key]?.ko||'';if(!el||!source)continue;
       try{const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(l==='zh'?'zh-CN':l)+'&dt=t&q='+encodeURIComponent(source),response=await fetch(url);if(!response.ok)throw Error();
-        const out=await response.json(),translated=(out[0]||[]).map(x=>x[0]).join('');if(translated&&sumLang===l&&el.isConnected)el.textContent=translated;
-      }catch(e){if(el.isConnected)el.textContent=source+' (translation unavailable)'}
+        const out=await response.json(),translated=(out[0]||[]).map(x=>x[0]).join('');if(translated&&sumLang===l&&el.isConnected)el.innerHTML=summaryClaimHtml(data,translated);
+      }catch(e){if(el.isConnected)el.innerHTML=summaryClaimHtml(data,source+' (translation unavailable)')}
     }
   }
 }
