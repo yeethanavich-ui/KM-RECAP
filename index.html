@@ -703,7 +703,7 @@ function renderFeed(el,items){
 
 function renderIndicators(containerId){
   const list=currentDomain==='all'?INDICATORS:INDICATORS.filter(i=>i.domain===currentDomain);
-  html=`<div class="indicator-toolbar"><div><div class="indicator-eyebrow">EXPLORE THE DATA</div><div class="indicator-toolbar-title">Indicator domains</div><div class="indicator-toolbar-sub">Browse country metrics by topic and compare available evidence.</div></div><div class="indicator-filter"><label for="indicator-domain-${containerId}">Show domain</label><select id="indicator-domain-${containerId}" class="sb-input" onchange="setDomain(this.value)"><option value="all">All domains</option>${Object.entries(DOMAIN_LABELS).map(([k,v])=>`<option value="${k}" ${currentDomain===k?'selected':''}>${esc(v)}</option>`).join('')}</select></div></div>`;
+  let html=`<div class="indicator-toolbar"><div><div class="indicator-eyebrow">EXPLORE THE DATA</div><div class="indicator-toolbar-title">Indicator domains</div><div class="indicator-toolbar-sub">Browse country metrics by topic and compare available evidence.</div></div><div class="indicator-filter"><label for="indicator-domain-${containerId}">Show domain</label><select id="indicator-domain-${containerId}" class="sb-input" onchange="setDomain(this.value)"><option value="all">All domains</option>${Object.entries(DOMAIN_LABELS).map(([k,v])=>`<option value="${k}" ${currentDomain===k?'selected':''}>${esc(v)}</option>`).join('')}</select></div></div>`;
   ['economy','conflict','displacement','humanitarian','climate','governance','health','population'].forEach(dom=>{
     const inds=list.filter(i=>i.domain===dom);
     if(!inds.length)return;
