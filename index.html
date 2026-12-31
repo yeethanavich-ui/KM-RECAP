@@ -39,6 +39,7 @@ body{min-height:100vh}
 .sb-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:6px 10px;font-family:var(--font);font-size:11px;color:var(--text);outline:none;transition:border .15s}
 .sb-input:focus{border-color:var(--accent)}
 .sb-input::placeholder{color:var(--text3)}
+.sb-select{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:6px 8px;font:11px var(--font);color:var(--text);outline:none}.sb-select:focus{border-color:var(--accent)}.sb-select:disabled{opacity:.6}
 .ctags{display:flex;flex-wrap:wrap;gap:3px;padding:2px 14px 12px}
 .ctag{font-size:10px;padding:2px 7px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:all .15s;line-height:1.4}
 .ctag:hover{border-color:var(--accent);color:var(--accent)}
@@ -285,6 +286,12 @@ button.ctag{font-family:var(--font)}
   </div>
   <div class="sb-search">
     <input class="sb-input" type="text" placeholder="Search country…" oninput="searchCountry(this.value)">
+  </div>
+  <div class="sb-search">
+    <label for="country-sort" style="display:block;font-size:10px;color:var(--text3);margin-bottom:4px">Sort countries by</label>
+    <select class="sb-select" id="country-sort" onchange="setCountrySort(this.value)">
+      <option value="name">Region / name</option><option value="refugees">Refugees</option><option value="idps">IDPs</option><option value="population">Population</option><option value="water">Basic drinking water</option><option value="sanitation">Basic sanitation</option><option value="electricity">Electricity access</option><option value="gdp_pc">GDP per capita</option><option value="gov_effectiveness">Government effectiveness</option><option value="political_stability">Political stability</option>
+    </select>
   </div>
   <div class="ctags" id="ctags"></div>
 
@@ -1174,14 +1181,6 @@ const SUM_UI={
 };
 let sumLang='en';
 try{if(localStorage.getItem('sumLang')==='ko')sumLang='ko'}catch(e){}
-function summaryCiteMarks(s){return s.src.map((_,i)=>'<sup class="sum-cites"><a href="#summary-ref-'+(i+1)+'" aria-label="Reference '+(i+1)+'">['+(i+1)+']</a></sup>').join('')}
-function summaryClaimHtml(s,text){
-  // The stored source list currently belongs to the whole paragraph. Keep that
-  // source scope explicit while placing its references after each sentence.
-  const parts=String(text||'').match(/[^.!?。！？]+[.!?。！？]+|[^.!?。！？]+$/gu)||[String(text||'')];
-  return parts.map(part=>esc(part.trim())+(part.trim()?summaryCiteMarks(s):'')).join(' ');
-}
-function summaryReferenceList(s){return '<ol class="sum-refs">'+s.src.map(([l,u],i)=>'<li id="summary-ref-'+(i+1)+'"><a href="'+esc(encodeURI(decodeURI(u)))+'" target="_blank" rel="noopener">'+esc(l)+'</a></li>').join('')+'</ol>'}
 function acledCountrySlug(country){
   return String(country.name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 }
@@ -1195,16 +1194,16 @@ function renderSummary(){
     <div class="sit-head"><h2>${t.title} — ${who}</h2>
       ${stale?`<span class="flag">${t.old}</span>`:''}${s.limited?`<span class="flag">${t.limited}</span>`:''}
       <div class="sit-lang" role="group" aria-label="Summary language">${[['ar','العربية'],['zh','中文'],['en','English'],['fr','Français'],['ru','Русский'],['ko','한국어']].map(([k,l])=>`<button type="button" lang="${k}" aria-pressed="${sumLang===k}" onclick="setSumLang('${k}')">${l}</button>`).join('')}</div></div>
-    <div class="sit-body"><div><h3>${t.now}</h3><p data-summary-text="now">${summaryClaimHtml(s,s.now[sumLang]||s.now.en)}</p></div><div><h3>${t.year}</h3><p data-summary-text="year">${summaryClaimHtml(s,s.year[sumLang]||s.year.en)}</p></div></div>
-    <div class="sit-foot"><p><a href="https://github.com/yeethanavich-ui/KM-RECAP/tree/main/data/snapshots" target="_blank" rel="noopener">See past situations / daily data snapshots</a> — archived indicator data, not narrative reports.</p><p>${t.src}: numbered references are linked inline above.</p>${summaryReferenceList(s)}<p>${t.note(SUMMARY_DATE)}</p></div></section>`;
+    <div class="sit-body"><div><h3>${t.now}</h3><p data-summary-text="now">${esc(s.now[sumLang]||s.now.en)}</p></div><div><h3>${t.year}</h3><p data-summary-text="year">${esc(s.year[sumLang]||s.year.en)}</p></div></div>
+    <div class="sit-foot"><p><a href="https://github.com/yeethanavich-ui/KM-RECAP/tree/main/data/snapshots" target="_blank" rel="noopener">See past situations / daily data snapshots</a> — archived indicator data, not narrative reports.</p><p>${t.note(SUMMARY_DATE)}</p></div></section>`;
 }
 async function setSumLang(l){
   if(!SUM_UI[l])return;sumLang=l;try{localStorage.setItem('sumLang',l)}catch(e){}renderSummary();
   if(!['en','ko'].includes(l)){const box=byId(currentCountry?'country-situation':'global-situation'),data=SUMMARIES[currentCountry?currentCountry.wb:'GLOBAL'];
     for(const key of ['now','year']){const el=box.querySelector(`[data-summary-text="${key}"]`),source=data?.[key]?.en||data?.[key]?.ko||'';if(!el||!source)continue;
       try{const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(l==='zh'?'zh-CN':l)+'&dt=t&q='+encodeURIComponent(source),response=await fetch(url);if(!response.ok)throw Error();
-        const out=await response.json(),translated=(out[0]||[]).map(x=>x[0]).join('');if(translated&&sumLang===l&&el.isConnected)el.innerHTML=summaryClaimHtml(data,translated);
-      }catch(e){if(el.isConnected)el.innerHTML=summaryClaimHtml(data,source+' (translation unavailable)')}
+        const out=await response.json(),translated=(out[0]||[]).map(x=>x[0]).join('');if(translated&&sumLang===l&&el.isConnected)el.textContent=translated;
+      }catch(e){if(el.isConnected)el.textContent=source+' (translation unavailable)'}
     }
   }
 }
@@ -1329,6 +1328,7 @@ async function fillTrends(country,live){
 }
 
 let sortBy='refugees',sortDir=-1;
+let countrySortBy='name',countrySortValues={};
 async function fillCompare(live){
   const box=byId('global-compare');
   const ms=MEASURES.filter(m=>m.table);
@@ -1435,11 +1435,11 @@ async function buildBrief(c){
   const items=rw.ok&&Array.isArray(rw.data.items)?rw.data.items.slice(0,5):[];
   byId('brief').lang=sumLang;
   byId('brief').innerHTML=`<header><p>KOICA FCV Program · ${c?t.t:t.tg}</p><h1>${name}</h1><p>${t.made} ${today()}</p></header>
-    <section class="b-sum"><div><h2>${su.now}</h2><p>${summaryClaimHtml(s,s.now[sumLang]||s.now.en)}</p></div><div><h2>${su.year}</h2><p>${summaryClaimHtml(s,s.year[sumLang]||s.year.en)}</p></div></section>
+    <section class="b-sum"><div><h2>${su.now}</h2><p>${esc(s.now[sumLang]||s.now.en)}</p></div><div><h2>${su.year}</h2><p>${esc(s.year[sumLang]||s.year.en)}</p></div></section>
     <section><h2>${t.k}</h2><table><thead><tr>${[t.ind,t.val,t.yr,t.s].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>${ck.length?`<p class="b-ck"><strong>${t.ck}</strong> ${c?ck.slice(0,4).map(f=>esc(f[sumLang])).join(' · ')+(ck.length>4?` · +${ck.length-4}`:''):t.ckn(ck.length)}</p>`:''}</section>
     <section class="b-tr"><h2>${t.tr}</h2><div>${ch.map((m,i)=>{const p=ss[i].ok?trendPoints(m,ss[i],c):[];return`<figure><figcaption>${m[sumLang]}</figcaption>${p.length>1?lineChart(m,p,m.en):`<p>${ss[i].ok?t.nr:t.un}</p>`}</figure>`}).join('')}</div></section>
     ${items.length?`<section><h2>${t.rep}</h2><ul>${items.map(i=>`<li><a href="${safeUrl(i.url)}">${esc(i.title)}</a></li>`).join('')}</ul></section>`:''}
-    <footer><p>${su.src}: numbered inline references ${summaryReferenceList(s)} (${SUMMARY_DATE})</p><p>${t.note}</p></footer>`;
+    <footer><p>${SUMMARY_DATE} · Indicator sources are listed with their figures above.</p><p>${t.note}</p></footer>`;
   return name;
 }
 function printBrief(btn){
@@ -1579,7 +1579,7 @@ async function loadView(country){
     byId('ch-links').innerHTML=[
       ['ReliefWeb',`https://reliefweb.int/country/${country.wb.toLowerCase()}`],
       ['UNHCR data',`https://data.unhcr.org/en/country/${unhcrCode(country.wb).toLowerCase()}`],
-      ['World Bank',`https://data.worldbank.org/country/${country.wb}`],
+      ['World Bank data',`https://data.worldbank.org/indicator/SP.POP.TOTL?locations=${country.wb}`],
       ['ACLED',`https://acleddata.com/country/${acledCountrySlug(country)}`]
     ].map(([l,u])=>`<a class="hero-link" href="${u}" target="_blank" rel="noopener">↗ ${l}</a>`).join('');
   }
@@ -1751,13 +1751,38 @@ function setDomain(d){
 /* ══ COUNTRY TAGS ══ */
 function renderCountryTags(list){
   let html='';
-  [...new Set(list.map(c=>c.region))].forEach(region=>{
-    html+=`<div class="ctag-region">${region}</div>`;
-    list.filter(c=>c.region===region).forEach(c=>{
-      html+=`<button type="button" class="ctag ${currentCountry===c?'active':''}" onclick="showCountry(COUNTRIES.find(x=>x.iso==='${c.iso}'))">${c.name}</button>`;
+  if(countrySortBy==='name'){
+    [...new Set(list.map(c=>c.region))].forEach(region=>{
+      html+=`<div class="ctag-region">${region}</div>`;
+      list.filter(c=>c.region===region).sort((a,b)=>a.name.localeCompare(b.name)).forEach(c=>{
+        html+=`<button type="button" class="ctag ${currentCountry===c?'active':''}" onclick="showCountry(COUNTRIES.find(x=>x.iso==='${c.iso}'))">${c.name}</button>`;
+      });
     });
-  });
+  }else{
+    const ordered=[...list].sort((a,b)=>{
+      const av=countrySortValues[a.wb],bv=countrySortValues[b.wb];
+      if(av==null&&bv==null)return a.name.localeCompare(b.name);
+      if(av==null)return 1;if(bv==null)return -1;
+      return bv-av;
+    });
+    ordered.forEach(c=>{
+      const v=countrySortValues[c.wb],label=v==null?'':' · '+fmt(v);
+      html+=`<button type="button" class="ctag ${currentCountry===c?'active':''}" title="${v==null?'No value available':'Latest value: '+fmt(v)}" onclick="showCountry(COUNTRIES.find(x=>x.iso==='${c.iso}'))">${c.name}${label}</button>`;
+    });
+  }
   byId('ctags').innerHTML=html||'<div class="ctag-region">No match</div>';
+}
+async function setCountrySort(id){
+  countrySortBy=id;
+  if(id==='name'){renderCountryTags(allCountries);return}
+  const select=byId('country-sort');if(select)select.disabled=true;
+  const m=MEASURES.find(x=>x.id===id);
+  if(!m){countrySortValues={};renderCountryTags(allCountries);if(select)select.disabled=false;return}
+  const d=await latest(m);
+  if(countrySortBy!==id)return;
+  countrySortValues=d.ok?Object.fromEntries(Object.entries(d.rows).map(([k,v])=>[k,v?.value??null])):{};
+  renderCountryTags(allCountries);
+  if(select)select.disabled=false;
 }
 function searchCountry(val){
   const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
