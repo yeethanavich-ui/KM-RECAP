@@ -1175,7 +1175,16 @@ const SUM_UI={
 let sumLang='en';
 try{if(localStorage.getItem('sumLang')==='ko')sumLang='ko'}catch(e){}
 function summaryCiteMarks(s){return s.src.map((_,i)=>'<sup class="sum-cites"><a href="#summary-ref-'+(i+1)+'" aria-label="Reference '+(i+1)+'">['+(i+1)+']</a></sup>').join('')}
+function summaryClaimHtml(s,text){
+  // The stored source list currently belongs to the whole paragraph. Keep that
+  // source scope explicit while placing its references after each sentence.
+  const parts=String(text||'').match(/[^.!?。！？]+[.!?。！？]+|[^.!?。！？]+$/gu)||[String(text||'')];
+  return parts.map(part=>esc(part.trim())+(part.trim()?summaryCiteMarks(s):'')).join(' ');
+}
 function summaryReferenceList(s){return '<ol class="sum-refs">'+s.src.map(([l,u],i)=>'<li id="summary-ref-'+(i+1)+'"><a href="'+esc(encodeURI(decodeURI(u)))+'" target="_blank" rel="noopener">'+esc(l)+'</a></li>').join('')+'</ol>'}
+function acledCountrySlug(country){
+  return String(country.name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+}
 function renderSummary(){
   const box=byId(currentCountry?'country-situation':'global-situation');
   const s=SUMMARIES[currentCountry?currentCountry.wb:'GLOBAL'],t=SUM_UI[sumLang];
@@ -1186,7 +1195,7 @@ function renderSummary(){
     <div class="sit-head"><h2>${t.title} — ${who}</h2>
       ${stale?`<span class="flag">${t.old}</span>`:''}${s.limited?`<span class="flag">${t.limited}</span>`:''}
       <div class="sit-lang" role="group" aria-label="Summary language">${[['ar','العربية'],['zh','中文'],['en','English'],['fr','Français'],['ru','Русский'],['ko','한국어']].map(([k,l])=>`<button type="button" lang="${k}" aria-pressed="${sumLang===k}" onclick="setSumLang('${k}')">${l}</button>`).join('')}</div></div>
-    <div class="sit-body"><div><h3>${t.now}</h3><p data-summary-text="now">${esc(s.now[sumLang]||s.now.en)}${summaryCiteMarks(s)}</p></div><div><h3>${t.year}</h3><p data-summary-text="year">${esc(s.year[sumLang]||s.year.en)}${summaryCiteMarks(s)}</p></div></div>
+    <div class="sit-body"><div><h3>${t.now}</h3><p data-summary-text="now">${summaryClaimHtml(s,s.now[sumLang]||s.now.en)}</p></div><div><h3>${t.year}</h3><p data-summary-text="year">${summaryClaimHtml(s,s.year[sumLang]||s.year.en)}</p></div></div>
     <div class="sit-foot"><p><a href="https://github.com/yeethanavich-ui/KM-RECAP/tree/main/data/snapshots" target="_blank" rel="noopener">See past situations / daily data snapshots</a> — archived indicator data, not narrative reports.</p><p>${t.src}: numbered references are linked inline above.</p>${summaryReferenceList(s)}<p>${t.note(SUMMARY_DATE)}</p></div></section>`;
 }
 async function setSumLang(l){
@@ -1426,7 +1435,7 @@ async function buildBrief(c){
   const items=rw.ok&&Array.isArray(rw.data.items)?rw.data.items.slice(0,5):[];
   byId('brief').lang=sumLang;
   byId('brief').innerHTML=`<header><p>KOICA FCV Program · ${c?t.t:t.tg}</p><h1>${name}</h1><p>${t.made} ${today()}</p></header>
-    <section class="b-sum"><div><h2>${su.now}</h2><p>${esc(s.now[sumLang])}${summaryCiteMarks(s)}</p></div><div><h2>${su.year}</h2><p>${esc(s.year[sumLang])}${summaryCiteMarks(s)}</p></div></section>
+    <section class="b-sum"><div><h2>${su.now}</h2><p>${summaryClaimHtml(s,s.now[sumLang]||s.now.en)}</p></div><div><h2>${su.year}</h2><p>${summaryClaimHtml(s,s.year[sumLang]||s.year.en)}</p></div></section>
     <section><h2>${t.k}</h2><table><thead><tr>${[t.ind,t.val,t.yr,t.s].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>${ck.length?`<p class="b-ck"><strong>${t.ck}</strong> ${c?ck.slice(0,4).map(f=>esc(f[sumLang])).join(' · ')+(ck.length>4?` · +${ck.length-4}`:''):t.ckn(ck.length)}</p>`:''}</section>
     <section class="b-tr"><h2>${t.tr}</h2><div>${ch.map((m,i)=>{const p=ss[i].ok?trendPoints(m,ss[i],c):[];return`<figure><figcaption>${m[sumLang]}</figcaption>${p.length>1?lineChart(m,p,m.en):`<p>${ss[i].ok?t.nr:t.un}</p>`}</figure>`}).join('')}</div></section>
     ${items.length?`<section><h2>${t.rep}</h2><ul>${items.map(i=>`<li><a href="${safeUrl(i.url)}">${esc(i.title)}</a></li>`).join('')}</ul></section>`:''}
@@ -1571,7 +1580,7 @@ async function loadView(country){
       ['ReliefWeb',`https://reliefweb.int/country/${country.wb.toLowerCase()}`],
       ['UNHCR data',`https://data.unhcr.org/en/country/${unhcrCode(country.wb).toLowerCase()}`],
       ['World Bank',`https://data.worldbank.org/country/${country.wb}`],
-      ['ACLED','https://acleddata.com/']
+      ['ACLED',`https://acleddata.com/country/${acledCountrySlug(country)}`]
     ].map(([l,u])=>`<a class="hero-link" href="${u}" target="_blank" rel="noopener">↗ ${l}</a>`).join('');
   }
   setMC(P+'-food',{val:'Not connected',sub:'Use IPC, WFP or FEWS NET directly',state:1});
