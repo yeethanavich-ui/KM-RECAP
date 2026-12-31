@@ -688,7 +688,8 @@ function renderIndicators(containerId){
     if(!inds.length)return;
     html+=`<div class="sec-head"><span class="sec-head-dot" style="background:${inds[0].color}"></span><span class="sec-head-title">${DOMAIN_LABELS[dom]}</span><span class="sec-head-count">${inds.length} indicator${inds.length>1?'s':''}</span></div><div class="ind-grid">`;
     inds.forEach(ind=>{
-      const link=(s,cls,arrow)=>`<a class="src-a ${cls}" href="${s.u}" target="_blank" rel="noopener">${arrow}${s.l}</a>`;
+      const sourceUrl=s=>currentCountry&&ind.wb&&/^https:\/\/data\.worldbank\.org\/indicator\//.test(s.u)?s.u+(s.u.includes('?')?'&':'?')+'locations='+currentCountry.wb:s.u;
+      const link=(s,cls,arrow)=>`<a class="src-a ${cls}" href="${sourceUrl(s)}" target="_blank" rel="noopener">${arrow}${s.l}</a>`;
       html+=`<div class="ind-card"><div class="ind-top"><span class="ind-name">${ind.name}</span></div>
         <div class="ind-live" id="indlive-${ind.wb||ind.src}-${containerId}"><span class="ind-live-loading">Loading…</span></div>
         <div class="src-row">${ind.p.map(s=>link(s,'p','↗ ')).join('')}${ind.b.map(s=>link(s,'b','')).join('')}</div>
@@ -1774,7 +1775,7 @@ function renderCountryTags(list){
 }
 async function setCountrySort(id){
   countrySortBy=id;
-  if(id==='name'){renderCountryTags(allCountries);return}
+  if(id==='name'){const select=byId('country-sort');if(select)select.disabled=false;renderCountryTags(allCountries);return}
   const select=byId('country-sort');if(select)select.disabled=true;
   const m=MEASURES.find(x=>x.id===id);
   if(!m){countrySortValues={};renderCountryTags(allCountries);if(select)select.disabled=false;return}
