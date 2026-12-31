@@ -258,6 +258,27 @@ body{min-height:100vh}
 .ai-tag{font-size:10px;color:var(--amber);margin-bottom:3px}
 button.ctag{font-family:var(--font)}
 .ctag:focus-visible,.nav-btn:focus-visible,.zoom-btn:focus-visible,.refresh-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* ── INDICATOR DOMAIN LAYOUT ── */
+.indicator-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:18px 20px;margin:0 0 18px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl)}
+.indicator-eyebrow{font-size:9px;letter-spacing:1.3px;font-weight:700;color:var(--accent);margin-bottom:5px}
+.indicator-toolbar-title{font-size:16px;font-weight:600;color:var(--text);line-height:1.25}
+.indicator-toolbar-sub{font-size:11px;color:var(--text3);margin-top:4px;line-height:1.5}
+.indicator-filter{display:flex;flex-direction:column;gap:5px;min-width:190px}
+.indicator-filter label{font-size:10px;font-weight:600;color:var(--text2)}
+.indicator-filter .sb-input{width:100%;min-width:0}
+.domain-section{margin:0 0 22px}
+.domain-section .sec-head{margin:0 0 12px;padding:0 0 10px;gap:9px}
+.domain-section .sec-head-title{font-size:13px;font-weight:600}
+.domain-section .sec-head-count{margin-left:auto;padding:3px 8px;border:1px solid var(--border);border-radius:20px;background:var(--bg2)}
+.domain-section .ind-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:0}
+.domain-section .ind-card{min-width:0;padding:15px 16px;display:flex;flex-direction:column}
+.domain-section .ind-top{min-height:32px}
+.domain-section .ind-name{font-size:12px;line-height:1.45}
+.domain-section .ind-live{margin-top:2px;padding:10px 12px}
+.domain-section .ind-note{margin-top:auto;padding-top:10px}
+@media(max-width:1050px){.domain-section .ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.indicator-toolbar{align-items:stretch;flex-direction:column;padding:15px}.indicator-filter{min-width:0}.domain-section .ind-grid{grid-template-columns:1fr}.domain-section .ind-card{padding:13px}}
 </style>
 </head>
 <body>
@@ -682,11 +703,11 @@ function renderFeed(el,items){
 
 function renderIndicators(containerId){
   const list=currentDomain==='all'?INDICATORS:INDICATORS.filter(i=>i.domain===currentDomain);
-  let html=`<div class="panel" style="padding:10px 12px"><label for="indicator-domain-${containerId}" style="font-size:11px;font-weight:600;margin-right:8px">Indicator domain</label><select id="indicator-domain-${containerId}" class="sb-input" style="width:auto;min-width:190px" onchange="setDomain(this.value)"><option value="all">All domains</option>${Object.entries(DOMAIN_LABELS).map(([k,v])=>`<option value="${k}" ${currentDomain===k?'selected':''}>${esc(v)}</option>`).join('')}</select></div>`;
+  html=`<div class="indicator-toolbar"><div><div class="indicator-eyebrow">EXPLORE THE DATA</div><div class="indicator-toolbar-title">Indicator domains</div><div class="indicator-toolbar-sub">Browse country metrics by topic and compare available evidence.</div></div><div class="indicator-filter"><label for="indicator-domain-${containerId}">Show domain</label><select id="indicator-domain-${containerId}" class="sb-input" onchange="setDomain(this.value)"><option value="all">All domains</option>${Object.entries(DOMAIN_LABELS).map(([k,v])=>`<option value="${k}" ${currentDomain===k?'selected':''}>${esc(v)}</option>`).join('')}</select></div></div>`;
   ['economy','conflict','displacement','humanitarian','climate','governance','health','population'].forEach(dom=>{
     const inds=list.filter(i=>i.domain===dom);
     if(!inds.length)return;
-    html+=`<div class="sec-head"><span class="sec-head-dot" style="background:${inds[0].color}"></span><span class="sec-head-title">${DOMAIN_LABELS[dom]}</span><span class="sec-head-count">${inds.length} indicator${inds.length>1?'s':''}</span></div><div class="ind-grid">`;
+    html+=`<section class="domain-section"><div class="sec-head"><span class="sec-head-dot" style="background:${inds[0].color}"></span><span class="sec-head-title">${DOMAIN_LABELS[dom]}</span><span class="sec-head-count">${inds.length} indicator${inds.length>1?'s':''}</span></div><div class="ind-grid">`;
     inds.forEach(ind=>{
       const sourceUrl=s=>currentCountry&&ind.wb&&/^https:\/\/data\.worldbank\.org\/indicator\//.test(s.u)?s.u+(s.u.includes('?')?'&':'?')+'locations='+currentCountry.wb:s.u;
       const link=(s,cls,arrow)=>`<a class="src-a ${cls}" href="${sourceUrl(s)}" target="_blank" rel="noopener">${arrow}${s.l}</a>`;
@@ -695,7 +716,7 @@ function renderIndicators(containerId){
         <div class="src-row">${ind.p.map(s=>link(s,'p','↗ ')).join('')}${ind.b.map(s=>link(s,'b','')).join('')}</div>
         <p class="ind-note">${ind.note}</p></div>`;
     });
-    html+='</div>';
+    html+='</div></section>';
   });
   byId(containerId).innerHTML=html;
 }
